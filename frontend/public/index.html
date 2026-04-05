@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalBoard — Community Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --border: #E8E2D9;
+      --text: #1A1612;
+      --muted: #8A7F72;
+      --accent: #C84B2F;
+      --accent-light: #F5E8E4;
+      --accent2: #2F6C4B;
+      --accent2-light: #E4F0EA;
+      --gold: #C9973A;
+      --gold-light: #FBF3E4;
+      --shadow: 0 2px 12px rgba(26,22,18,0.08);
+      --shadow-lg: 0 8px 32px rgba(26,22,18,0.12);
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .btn {
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: #b03d24; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(200,75,47,0.3); }
+    .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-success { background: var(--accent2); color: white; }
+    .btn-success:hover { background: #235438; }
+    .btn-sm { padding: 0.35rem 0.85rem; font-size: 0.8rem; }
+
+    #userInfo { display: flex; align-items: center; gap: 0.75rem; }
+    #userName { font-weight: 500; font-size: 0.9rem; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem;
+    }
+
+    /* HERO */
+    .hero {
+      background: var(--text);
+      color: white;
+      padding: 4rem 2rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(200,75,47,0.25) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 50%, rgba(47,108,75,0.2) 0%, transparent 60%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+    .hero h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 0.75rem;
+    }
+    .hero p { color: rgba(255,255,255,0.65); font-size: 1.05rem; margin-bottom: 2rem; }
+
+    /* SEARCH BAR */
+    .search-bar {
+      display: flex;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .search-bar input {
+      flex: 1; border: none; outline: none;
+      padding: 0.9rem 1.25rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; color: var(--text);
+    }
+    .search-bar button {
+      background: var(--accent); color: white;
+      border: none; padding: 0 1.5rem;
+      cursor: pointer; font-size: 1rem;
+      transition: background 0.15s;
+    }
+    .search-bar button:hover { background: #b03d24; }
+
+    /* FILTERS */
+    .filters-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      display: flex; align-items: center; gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .filter-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    select, .filter-input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      background: var(--bg); color: var(--text);
+      outline: none; cursor: pointer;
+    }
+    select:focus, .filter-input:focus { border-color: var(--accent); }
+    .filter-chip {
+      padding: 0.35rem 0.9rem; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--bg);
+      font-size: 0.8rem; cursor: pointer; transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .filter-chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* MAIN LAYOUT */
+    .main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem; font-weight: 600;
+    }
+    .count-badge {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 0.2rem 0.7rem;
+      font-size: 0.8rem; color: var(--muted);
+    }
+
+    /* EVENT GRID */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* EVENT CARD */
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      animation: fadeUp 0.3s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .event-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .card-banner {
+      height: 8px;
+    }
+    .card-body { padding: 1.25rem; }
+    .card-meta {
+      display: flex; align-items: center; gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .category-tag {
+      font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 0.2rem 0.6rem; border-radius: 4px;
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      display: inline-block;
+    }
+    .status-upcoming { background: var(--gold); }
+    .status-ongoing { background: var(--accent2); }
+    .status-past { background: var(--muted); }
+    .status-cancelled { background: var(--accent); }
+
+    .card-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem; font-weight: 600;
+      margin-bottom: 0.4rem; line-height: 1.3;
+    }
+    .card-desc {
+      font-size: 0.85rem; color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .card-info { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+    .card-info-row {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .card-info-row .icon { font-size: 0.9rem; }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 1rem; border-top: 1px solid var(--border);
+    }
+    .organizer-info { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .mini-avatar {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent-light); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 700;
+    }
+    .price-tag {
+      font-size: 0.8rem; font-weight: 600;
+      padding: 0.2rem 0.6rem; border-radius: 6px;
+    }
+    .price-free { background: var(--accent2-light); color: var(--accent2); }
+    .price-paid { background: var(--gold-light); color: var(--gold); }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .tag { font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+    .card-actions { display: flex; gap: 0.5rem; }
+
+    /* CATEGORY COLORS */
+    .cat-music { background: #EEE4F5; color: #7C3AED; }
+    .cat-banner-music { background: linear-gradient(90deg, #7C3AED, #A855F7); }
+    .cat-sports { background: #E4F0EA; color: #2F6C4B; }
+    .cat-banner-sports { background: linear-gradient(90deg, #2F6C4B, #4ADE80); }
+    .cat-food { background: #FBF3E4; color: #C9973A; }
+    .cat-banner-food { background: linear-gradient(90deg, #C9973A, #F59E0B); }
+    .cat-arts { background: #F5E8E4; color: #C84B2F; }
+    .cat-banner-arts { background: linear-gradient(90deg, #C84B2F, #F97316); }
+    .cat-community { background: #E0F2FE; color: #0284C7; }
+    .cat-banner-community { background: linear-gradient(90deg, #0284C7, #38BDF8); }
+    .cat-education { background: #FDF4FF; color: #A21CAF; }
+    .cat-banner-education { background: linear-gradient(90deg, #A21CAF, #E879F9); }
+    .cat-technology { background: #EFF6FF; color: #1D4ED8; }
+    .cat-banner-technology { background: linear-gradient(90deg, #1D4ED8, #60A5FA); }
+    .cat-health { background: #F0FDF4; color: #15803D; }
+    .cat-banner-health { background: linear-gradient(90deg, #15803D, #4ADE80); }
+    .cat-other { background: var(--bg); color: var(--muted); }
+    .cat-banner-other { background: linear-gradient(90deg, #8A7F72, #C4BDB3); }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(26,22,18,0.55);
+      backdrop-filter: blur(4px);
+      z-index: 1000; display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--surface); border-radius: 16px;
+      width: 100%; max-width: 600px; max-height: 90vh;
+      overflow-y: auto; box-shadow: var(--shadow-lg);
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header {
+      padding: 1.5rem 1.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; background: var(--surface); z-index: 1;
+    }
+    .modal-title { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--bg); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; color: var(--muted);
+    }
+    .modal-close:hover { background: var(--border); }
+    .modal-body { padding: 1.5rem 1.75rem; }
+
+    /* FORM */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text); }
+    input[type="text"], input[type="email"], input[type="password"],
+    input[type="datetime-local"], input[type="number"], textarea, select.form-select {
+      width: 100%; border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 0.65rem 0.9rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      background: var(--bg); color: var(--text);
+      outline: none; transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus, select.form-select:focus { border-color: var(--accent); background: white; }
+    textarea { resize: vertical; min-height: 90px; }
+    .form-hint { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
+    .form-check { display: flex; align-items: center; gap: 0.5rem; }
+    .form-check input { width: auto; }
+    .form-footer {
+      display: flex; gap: 0.75rem; justify-content: flex-end;
+      padding-top: 1rem; border-top: 1px solid var(--border);
+      margin-top: 1.5rem;
+    }
+
+    /* AUTH TABS */
+    .auth-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+    .auth-tab {
+      flex: 1; padding: 0.75rem; text-align: center;
+      cursor: pointer; font-weight: 500; font-size: 0.9rem;
+      color: var(--muted); border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .auth-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* EVENT DETAIL */
+    .event-detail-banner {
+      height: 10px; width: 100%; border-radius: 16px 16px 0 0;
+    }
+    .detail-section { margin-bottom: 1.5rem; }
+    .detail-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.5rem; }
+    .detail-value { font-size: 0.95rem; line-height: 1.6; }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center; padding: 4rem 2rem; color: var(--muted);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-family: 'Fraunces', serif; font-size: 1.3rem; color: var(--text); margin-bottom: 0.5rem; }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed; top: 1rem; right: 1rem;
+      z-index: 2000; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .toast {
+      background: var(--text); color: white;
+      padding: 0.75rem 1.25rem; border-radius: 10px;
+      font-size: 0.875rem; box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 0.5rem;
+      animation: toastIn 0.25s ease;
+      max-width: 320px;
+    }
+    @keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast.success { background: var(--accent2); }
+    .toast.error { background: var(--accent); }
+    .toast.info { background: #1D4ED8; }
+
+    /* PAGINATION */
+    .pagination {
+      display: flex; justify-content: center; align-items: center;
+      gap: 0.5rem; margin-top: 2.5rem;
+    }
+    .page-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      cursor: pointer; font-size: 0.85rem; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .page-btn:hover { background: var(--bg); }
+    .page-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .page-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* LOADER */
+    .loader {
+      display: flex; justify-content: center; align-items: center;
+      padding: 3rem;
+    }
+    .spinner {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* TABS (My Events) */
+    .page-tabs { display: flex; gap: 0.5rem; }
+    .page-tab {
+      padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.875rem;
+      cursor: pointer; font-weight: 500; transition: all 0.15s;
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+    }
+    .page-tab.active { background: var(--text); color: white; border-color: var(--text); }
+
+    /* Error */
+    .error-msg { color: var(--accent); font-size: 0.8rem; margin-top: 0.3rem; }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 1rem; }
+      .hero { padding: 2.5rem 1rem 2rem; }
+      .filters-bar { padding: 0.75rem 1rem; overflow-x: auto; flex-wrap: nowrap; }
+      .main { padding: 1.25rem 1rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .modal-body, .modal-header { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Local<span>Board</span></div>
+  <div class="nav-right">
+    <div id="guestButtons">
+      <button class="btn btn-ghost" onclick="openAuth('login')">Sign In</button>
+      <button class="btn btn-primary" onclick="openAuth('register')" style="margin-left:0.5rem">Join Free</button>
+    </div>
+    <div id="userInfo" style="display:none">
+      <button class="btn btn-ghost btn-sm" onclick="showMyEvents()">My Events</button>
+      <button class="btn btn-primary btn-sm" onclick="openCreateEvent()">+ Post Event</button>
+      <div style="display:flex;align-items:center;gap:0.5rem;cursor:pointer" onclick="logout()">
+        <div class="avatar" id="userAvatar">?</div>
+        <span id="userName"></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <h1>What's happening<br/><em>in your area?</em></h1>
+    <p>Discover local events, connect with your community, and never miss a moment.</p>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search events, venues, tags…" onkeydown="if(event.key==='Enter')doSearch()" />
+      <button onclick="doSearch()">🔍</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-bar">
+  <span class="filter-label">Filter:</span>
+  <select id="filterCategory" onchange="applyFilters()">
+    <option value="">All Categories</option>
+    <option>Music</option><option>Sports</option><option>Food & Drink</option>
+    <option>Arts & Culture</option><option>Community</option><option>Education</option>
+    <option>Technology</option><option>Health</option><option>Other</option>
+  </select>
+  <input class="filter-input" type="text" id="filterCity" placeholder="City…" onkeydown="if(event.key==='Enter')applyFilters()" style="width:120px" />
+  <div class="filter-chip" id="chip-upcoming" onclick="toggleStatus('upcoming')">Upcoming</div>
+  <div class="filter-chip" id="chip-ongoing" onclick="toggleStatus('ongoing')">Ongoing</div>
+  <div class="filter-chip active" id="chip-free" onclick="toggleFree()">Free</div>
+  <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="section-header">
+    <div style="display:flex;align-items:center;gap:0.75rem">
+      <h2 class="section-title" id="sectionTitle">All Events</h2>
+      <span class="count-badge" id="countBadge">0 events</span>
+    </div>
+    <div class="page-tabs" id="pageTabs">
+      <div class="page-tab active" onclick="switchTab('all')">All Events</div>
+      <div class="page-tab" id="tabMine" onclick="switchTab('mine')" style="display:none">My Events</div>
+    </div>
+  </div>
+
+  <div id="eventsContainer">
+    <div class="loader"><div class="spinner"></div></div>
+  </div>
+
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- AUTH MODAL -->
+<div id="authModal" style="display:none" class="modal-overlay" onclick="closeOnOverlay(event,'authModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Welcome</h2>
+      <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</div>
+      </div>
+      <!-- Login -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()" />
+        </div>
+        <div id="loginError" class="error-msg"></div>
+        <div class="form-footer">
+          <button class="btn btn-primary" onclick="login()" style="width:100%">Sign In</button>
+        </div>
+      </div>
+      <!-- Register -->
+      <div id="registerForm" style="display:none">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Jane Smith" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')register()" />
+        </div>
+        <div id="regError" class="error-msg"></div>
+        <div class="form-footer">
+          <button class="btn btn-primary" onclick="register()" style="width:100%">Create Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE/EDIT EVENT MODAL -->
+<div id="eventModal" style="display:none" class="modal-overlay" onclick="closeOnOverlay(event,'eventModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="eventModalTitle">Post New Event</h2>
+      <button class="modal-close" onclick="closeModal('eventModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editEventId" />
+      <div class="form-group">
+        <label>Event Title *</label>
+        <input type="text" id="evTitle" placeholder="e.g. Summer Music Festival" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category *</label>
+          <select class="form-select" id="evCategory">
+            <option value="">Select category</option>
+            <option>Music</option><option>Sports</option><option>Food & Drink</option>
+            <option>Arts & Culture</option><option>Community</option><option>Education</option>
+            <option>Technology</option><option>Health</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tags</label>
+          <input type="text" id="evTags" placeholder="music, outdoor, family" />
+          <div class="form-hint">Comma-separated tags</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea id="evDesc" rows="3" placeholder="Tell people what to expect…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date & Time *</label>
+          <input type="datetime-local" id="evDate" />
+        </div>
+        <div class="form-group">
+          <label>End Date & Time</label>
+          <input type="datetime-local" id="evEndDate" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Venue Name *</label>
+        <input type="text" id="evVenue" placeholder="e.g. Central Park Amphitheater" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Address *</label>
+          <input type="text" id="evAddress" placeholder="123 Main St" />
+        </div>
+        <div class="form-group">
+          <label>City *</label>
+          <input type="text" id="evCity" placeholder="Your city" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Max Attendees</label>
+          <input type="number" id="evMax" placeholder="Leave blank for unlimited" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Contact Email</label>
+          <input type="email" id="evContact" placeholder="organizer@email.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="display:flex;align-items:center;gap:0.75rem;padding-top:1.5rem">
+          <label class="form-check" style="margin-bottom:0;cursor:pointer">
+            <input type="checkbox" id="evIsFree" checked onchange="togglePrice()" />
+            This is a free event
+          </label>
+        </div>
+        <div class="form-group" id="priceGroup" style="display:none">
+          <label>Price (₹)</label>
+          <input type="number" id="evPrice" placeholder="0.00" min="0" step="0.01" />
+        </div>
+      </div>
+      <div id="evError" class="error-msg"></div>
+      <div class="form-footer">
+        <button class="btn btn-ghost" onclick="closeModal('eventModal')">Cancel</button>
+        <button class="btn btn-primary" id="saveEventBtn" onclick="saveEvent()">Post Event</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT DETAIL MODAL -->
+<div id="detailModal" style="display:none" class="modal-overlay" onclick="closeOnOverlay(event,'detailModal')">
+  <div class="modal" style="max-width:660px">
+    <div id="detailBanner" class="event-detail-banner"></div>
+    <div class="modal-header" style="border-top:none">
+      <div>
+        <div id="detailMeta" class="card-meta" style="margin-bottom:0.4rem"></div>
+        <h2 class="modal-title" id="detailTitle"></h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-section">
+        <div class="detail-label">About</div>
+        <div class="detail-value" id="detailDesc"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem" class="detail-section">
+        <div>
+          <div class="detail-label">📅 Date & Time</div>
+          <div class="detail-value" id="detailDate"></div>
+        </div>
+        <div>
+          <div class="detail-label">📍 Location</div>
+          <div class="detail-value" id="detailLocation"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem" class="detail-section">
+        <div>
+          <div class="detail-label">👤 Organizer</div>
+          <div class="detail-value" id="detailOrganizer"></div>
+        </div>
+        <div>
+          <div class="detail-label">🎫 Admission</div>
+          <div class="detail-value" id="detailPrice"></div>
+        </div>
+      </div>
+      <div id="detailTagSection" class="detail-section" style="display:none">
+        <div class="detail-label">🏷️ Tags</div>
+        <div class="tag-list" id="detailTags"></div>
+      </div>
+      <div id="detailContactSection" class="detail-section" style="display:none">
+        <div class="detail-label">✉️ Contact</div>
+        <div class="detail-value" id="detailContact"></div>
+      </div>
+      <div id="detailActions" class="form-footer" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = '/api';
+  let token = localStorage.getItem('nb_token');
+  let currentUser = JSON.parse(localStorage.getItem('nb_user') || 'null');
+  let currentPage = 1;
+  let currentFilters = { search: '', category: '', city: '', status: '', isFree: '' };
+  let currentTab = 'all';
+  let allMyEvents = [];
+
+  // ─── AUTH HELPERS ──────────────────────────────────────────────────────
+  function authHeaders() {
+    return token ? { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+                 : { 'Content-Type': 'application/json' };
+  }
+
+  function setUser(u, t) {
+    token = t; currentUser = u;
+    localStorage.setItem('nb_token', t);
+    localStorage.setItem('nb_user', JSON.stringify(u));
+    document.getElementById('guestButtons').style.display = 'none';
+    document.getElementById('userInfo').style.display = 'flex';
+    document.getElementById('userName').textContent = u.name.split(' ')[0];
+    document.getElementById('userAvatar').textContent = u.name[0].toUpperCase();
+    document.getElementById('tabMine').style.display = '';
+  }
+
+  function logout() {
+    token = null; currentUser = null;
+    localStorage.removeItem('nb_token');
+    localStorage.removeItem('nb_user');
+    document.getElementById('guestButtons').style.display = 'flex';
+    document.getElementById('userInfo').style.display = 'none';
+    document.getElementById('tabMine').style.display = 'none';
+    if (currentTab === 'mine') switchTab('all');
+    toast('Signed out', 'info');
+  }
+
+  if (currentUser && token) setUser(currentUser, token);
+
+  // ─── AUTH MODAL ────────────────────────────────────────────────────────
+  function openAuth(tab) {
+    document.getElementById('authModal').style.display = 'flex';
+    switchAuthTab(tab);
+  }
+  function switchAuthTab(tab) {
+    document.getElementById('loginForm').style.display = tab === 'login' ? '' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? '' : 'none';
+    document.getElementById('tab-login').className = `auth-tab ${tab === 'login' ? 'active' : ''}`;
+    document.getElementById('tab-register').className = `auth-tab ${tab === 'register' ? 'active' : ''}`;
+    document.getElementById('loginError').textContent = '';
+    document.getElementById('regError').textContent = '';
+  }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    try {
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!data.success) { document.getElementById('loginError').textContent = data.message || 'Login failed'; return; }
+      setUser(data.user, data.token);
+      closeModal('authModal');
+      toast(`Welcome back, ${data.user.name.split(' ')[0]}! 👋`, 'success');
+    } catch { document.getElementById('loginError').textContent = 'Server error. Try again.'; }
+  }
+
+  async function register() {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    try {
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        const msg = data.errors ? data.errors.map(e => e.msg).join(', ') : data.message;
+        document.getElementById('regError').textContent = msg;
+        return;
+      }
+      setUser(data.user, data.token);
+      closeModal('authModal');
+      toast(`Welcome, ${data.user.name.split(' ')[0]}! 🎉`, 'success');
+    } catch { document.getElementById('regError').textContent = 'Server error. Try again.'; }
+  }
+
+  // ─── EVENTS ────────────────────────────────────────────────────────────
+  async function loadEvents(page = 1) {
+    currentPage = page;
+    const container = document.getElementById('eventsContainer');
+    container.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+
+    const params = new URLSearchParams({ page, limit: 9 });
+    if (currentFilters.search) params.set('search', currentFilters.search);
+    if (currentFilters.category) params.set('category', currentFilters.category);
+    if (currentFilters.city) params.set('city', currentFilters.city);
+    if (currentFilters.status) params.set('status', currentFilters.status);
+    if (currentFilters.isFree !== '') params.set('isFree', currentFilters.isFree);
+
+    try {
+      const res = await fetch(`${API}/events?${params}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      renderEvents(data.events, container);
+      renderPagination(data.page, data.pages);
+      document.getElementById('countBadge').textContent = `${data.total} event${data.total !== 1 ? 's' : ''}`;
+    } catch (err) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Could not load events</h3><p>${err.message}</p></div>`;
+    }
+  }
+
+  async function loadMyEvents() {
+    const container = document.getElementById('eventsContainer');
+    container.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+    try {
+      const res = await fetch(`${API}/events/user/my-events`, { headers: authHeaders() });
+      const data = await res.json();
+      allMyEvents = data.events || [];
+      document.getElementById('countBadge').textContent = `${allMyEvents.length} event${allMyEvents.length !== 1 ? 's' : ''}`;
+      renderEvents(allMyEvents, container, true);
+      document.getElementById('pagination').innerHTML = '';
+    } catch {
+      container.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Could not load your events</h3></div>';
+    }
+  }
+
+  function renderEvents(events, container, showActions = false) {
+    if (!events.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><h3>No events found</h3><p>Try adjusting your filters or be the first to post one!</p>${token ? '<button class="btn btn-primary" onclick="openCreateEvent()" style="margin-top:1rem">Post an Event</button>' : ''}</div>`;
+      return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'events-grid';
+    events.forEach((ev, i) => {
+      grid.appendChild(createCard(ev, showActions, i));
+    });
+    container.innerHTML = '';
+    container.appendChild(grid);
+  }
+
+  function createCard(ev, showActions, idx) {
+    const card = document.createElement('div');
+    card.className = 'event-card';
+    card.style.animationDelay = `${idx * 0.05}s`;
+    const catKey = catClass(ev.category);
+    const isOwner = currentUser && ev.organizer?._id === currentUser.id;
+
+    card.innerHTML = `
+      <div class="card-banner ${catKey}-banner-${catKey.replace('cat-','')}"></div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="category-tag ${catKey}">${ev.category}</span>
+          <span class="status-dot status-${ev.status}" title="${ev.status}"></span>
+          <span style="font-size:0.72rem;color:var(--muted);text-transform:capitalize">${ev.status}</span>
+        </div>
+        <h3 class="card-title">${esc(ev.title)}</h3>
+        <p class="card-desc">${esc(ev.description)}</p>
+        ${ev.tags?.length ? `<div class="tag-list">${ev.tags.slice(0,4).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+        <div class="card-info">
+          <div class="card-info-row"><span class="icon">📅</span>${fmtDate(ev.date)}</div>
+          <div class="card-info-row"><span class="icon">📍</span>${esc(ev.location.venue)}, ${esc(ev.location.city)}</div>
+        </div>
+        <div class="card-footer">
+          <div class="organizer-info">
+            <div class="mini-avatar">${(ev.organizer?.name||'?')[0].toUpperCase()}</div>
+            ${esc(ev.organizer?.name || 'Unknown')}
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <span class="price-tag ${ev.isFree ? 'price-free' : 'price-paid'}">${ev.isFree ? 'Free' : `₹${ev.price}`}</span>
+            ${showActions && isOwner ? `
+              <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditEvent('${ev._id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteEvent('${ev._id}')">Delete</button>
+            ` : ''}
+          </div>
+        </div>
+      </div>`;
+    card.onclick = () => openDetail(ev);
+    return card;
+  }
+
+  function renderPagination(page, pages) {
+    const el = document.getElementById('pagination');
+    if (pages <= 1) { el.innerHTML = ''; return; }
+    let html = `<button class="page-btn" onclick="loadEvents(${page-1})" ${page===1?'disabled':''}>‹</button>`;
+    for (let i = 1; i <= pages; i++) {
+      if (pages > 7 && Math.abs(i - page) > 2 && i !== 1 && i !== pages) {
+        if (i === 2 || i === pages - 1) html += `<span style="padding:0 0.25rem;color:var(--muted)">…</span>`;
+        continue;
+      }
+      html += `<button class="page-btn ${i===page?'active':''}" onclick="loadEvents(${i})">${i}</button>`;
+    }
+    html += `<button class="page-btn" onclick="loadEvents(${page+1})" ${page===pages?'disabled':''}>›</button>`;
+    el.innerHTML = html;
+  }
+
+  // ─── DETAIL MODAL ──────────────────────────────────────────────────────
+  function openDetail(ev) {
+    const catKey = catClass(ev.category);
+    document.getElementById('detailBanner').className = `event-detail-banner ${catKey}-banner-${catKey.replace('cat-','')}`;
+    document.getElementById('detailMeta').innerHTML = `<span class="category-tag ${catKey}">${ev.category}</span><span class="status-dot status-${ev.status}"></span><span style="font-size:0.72rem;color:var(--muted);text-transform:capitalize">${ev.status}</span>`;
+    document.getElementById('detailTitle').textContent = ev.title;
+    document.getElementById('detailDesc').textContent = ev.description;
+
+    const end = ev.endDate ? ` → ${fmtDate(ev.endDate)}` : '';
+    document.getElementById('detailDate').textContent = fmtDate(ev.date) + end;
+    document.getElementById('detailLocation').innerHTML = `${esc(ev.location.venue)}<br/>${esc(ev.location.address)}<br/>${esc(ev.location.city)}`;
+    document.getElementById('detailOrganizer').textContent = ev.organizer?.name || 'Unknown';
+    document.getElementById('detailPrice').textContent = ev.isFree ? 'Free Entry' : `₹${ev.price}`;
+
+    const tagSec = document.getElementById('detailTagSection');
+    if (ev.tags?.length) {
+      tagSec.style.display = '';
+      document.getElementById('detailTags').innerHTML = ev.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('');
+    } else tagSec.style.display = 'none';
+
+    const contactSec = document.getElementById('detailContactSection');
+    if (ev.contactEmail) {
+      contactSec.style.display = '';
+      document.getElementById('detailContact').innerHTML = `<a href="mailto:${ev.contactEmail}" style="color:var(--accent)">${ev.contactEmail}</a>`;
+    } else contactSec.style.display = 'none';
+
+    const actions = document.getElementById('detailActions');
+    const isOwner = currentUser && ev.organizer?._id === currentUser.id;
+    if (isOwner) {
+      actions.style.display = 'flex';
+      actions.innerHTML = `
+        <button class="btn btn-ghost" onclick="closeModal('detailModal');openEditEvent('${ev._id}')">✏️ Edit Event</button>
+        <button class="btn btn-danger" onclick="closeModal('detailModal');deleteEvent('${ev._id}')">🗑️ Delete</button>`;
+    } else actions.style.display = 'none';
+
+    document.getElementById('detailModal').style.display = 'flex';
+  }
+
+  // ─── CREATE / EDIT ─────────────────────────────────────────────────────
+  function openCreateEvent() {
+    if (!token) { openAuth('login'); return; }
+    document.getElementById('editEventId').value = '';
+    document.getElementById('eventModalTitle').textContent = 'Post New Event';
+    document.getElementById('saveEventBtn').textContent = 'Post Event';
+    clearEventForm();
+    document.getElementById('eventModal').style.display = 'flex';
+  }
+
+  async function openEditEvent(id) {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/events/${id}`, { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.success) return;
+      const ev = data.event;
+      document.getElementById('editEventId').value = ev._id;
+      document.getElementById('eventModalTitle').textContent = 'Edit Event';
+      document.getElementById('saveEventBtn').textContent = 'Save Changes';
+      document.getElementById('evTitle').value = ev.title;
+      document.getElementById('evCategory').value = ev.category;
+      document.getElementById('evTags').value = ev.tags?.join(', ') || '';
+      document.getElementById('evDesc').value = ev.description;
+      document.getElementById('evDate').value = toLocalInput(ev.date);
+      document.getElementById('evEndDate').value = ev.endDate ? toLocalInput(ev.endDate) : '';
+      document.getElementById('evVenue').value = ev.location.venue;
+      document.getElementById('evAddress').value = ev.location.address;
+      document.getElementById('evCity').value = ev.location.city;
+      document.getElementById('evMax').value = ev.maxAttendees || '';
+      document.getElementById('evContact').value = ev.contactEmail || '';
+      document.getElementById('evIsFree').checked = ev.isFree;
+      document.getElementById('evPrice').value = ev.price || '';
+      document.getElementById('priceGroup').style.display = ev.isFree ? 'none' : '';
+      document.getElementById('evError').textContent = '';
+      document.getElementById('eventModal').style.display = 'flex';
+    } catch { toast('Could not load event', 'error'); }
+  }
+
+  async function saveEvent() {
+    const id = document.getElementById('editEventId').value;
+    const isFree = document.getElementById('evIsFree').checked;
+    const body = {
+      title: document.getElementById('evTitle').value.trim(),
+      description: document.getElementById('evDesc').value.trim(),
+      category: document.getElementById('evCategory').value,
+      tags: document.getElementById('evTags').value,
+      date: document.getElementById('evDate').value,
+      endDate: document.getElementById('evEndDate').value || undefined,
+      location: {
+        venue: document.getElementById('evVenue').value.trim(),
+        address: document.getElementById('evAddress').value.trim(),
+        city: document.getElementById('evCity').value.trim(),
+      },
+      maxAttendees: document.getElementById('evMax').value || undefined,
+      contactEmail: document.getElementById('evContact').value.trim() || undefined,
+      isFree,
+      price: isFree ? 0 : Number(document.getElementById('evPrice').value) || 0,
+    };
+
+    if (!body.title || !body.description || !body.category || !body.date || !body.location.venue || !body.location.address || !body.location.city) {
+      document.getElementById('evError').textContent = 'Please fill all required fields.';
+      return;
+    }
+
+    const url = id ? `${API}/events/${id}` : `${API}/events`;
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+      document.getElementById('saveEventBtn').disabled = true;
+      const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(body) });
+      const data = await res.json();
+      document.getElementById('saveEventBtn').disabled = false;
+      if (!data.success) {
+        const msg = data.errors ? data.errors.map(e => e.msg).join(', ') : data.message;
+        document.getElementById('evError').textContent = msg;
+        return;
+      }
+      closeModal('eventModal');
+      toast(id ? 'Event updated! ✅' : 'Event posted! 🎉', 'success');
+      if (currentTab === 'mine') loadMyEvents();
+      else loadEvents(currentPage);
+    } catch {
+      document.getElementById('saveEventBtn').disabled = false;
+      document.getElementById('evError').textContent = 'Server error. Try again.';
+    }
+  }
+
+  async function deleteEvent(id) {
+    if (!confirm('Delete this event? This cannot be undone.')) return;
+    try {
+      const res = await fetch(`${API}/events/${id}`, { method: 'DELETE', headers: authHeaders() });
+      const data = await res.json();
+      if (!data.success) { toast(data.message, 'error'); return; }
+      toast('Event deleted', 'info');
+      if (currentTab === 'mine') loadMyEvents();
+      else loadEvents(currentPage);
+    } catch { toast('Could not delete event', 'error'); }
+  }
+
+  // ─── FILTERS ───────────────────────────────────────────────────────────
+  function doSearch() {
+    currentFilters.search = document.getElementById('searchInput').value.trim();
+    loadEvents(1);
+  }
+  function applyFilters() {
+    currentFilters.category = document.getElementById('filterCategory').value;
+    currentFilters.city = document.getElementById('filterCity').value.trim();
+    loadEvents(1);
+  }
+  function toggleStatus(s) {
+    currentFilters.status = currentFilters.status === s ? '' : s;
+    document.getElementById('chip-upcoming').className = `filter-chip${currentFilters.status==='upcoming'?' active':''}`;
+    document.getElementById('chip-ongoing').className = `filter-chip${currentFilters.status==='ongoing'?' active':''}`;
+    loadEvents(1);
+  }
+  function toggleFree() {
+    currentFilters.isFree = currentFilters.isFree === 'true' ? '' : 'true';
+    document.getElementById('chip-free').className = `filter-chip${currentFilters.isFree==='true'?' active':''}`;
+    loadEvents(1);
+  }
+  function clearFilters() {
+    currentFilters = { search: '', category: '', city: '', status: '', isFree: '' };
+    document.getElementById('searchInput').value = '';
+    document.getElementById('filterCategory').value = '';
+    document.getElementById('filterCity').value = '';
+    ['upcoming','ongoing','free'].forEach(c => document.getElementById(`chip-${c}`).className = 'filter-chip');
+    loadEvents(1);
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+    event?.target?.classList.add('active');
+    if (tab === 'all') {
+      document.querySelector('.page-tab').classList.add('active');
+      document.getElementById('sectionTitle').textContent = 'All Events';
+      loadEvents(1);
+    } else {
+      document.querySelectorAll('.page-tab')[1].classList.add('active');
+      showMyEvents();
+    }
+  }
+
+  function showMyEvents() {
+    if (!token) { openAuth('login'); return; }
+    currentTab = 'mine';
+    document.querySelectorAll('.page-tab').forEach((t,i) => t.classList.toggle('active', i===1));
+    document.getElementById('sectionTitle').textContent = 'My Events';
+    loadMyEvents();
+  }
+
+  // ─── HELPERS ───────────────────────────────────────────────────────────
+  function catClass(cat) {
+    const map = {
+      'Music':'cat-music','Sports':'cat-sports','Food & Drink':'cat-food',
+      'Arts & Culture':'cat-arts','Community':'cat-community','Education':'cat-education',
+      'Technology':'cat-technology','Health':'cat-health'
+    };
+    return map[cat] || 'cat-other';
+  }
+  function fmtDate(d) {
+    return new Date(d).toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+  function toLocalInput(d) {
+    const dt = new Date(d);
+    return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  }
+  function pad(n) { return String(n).padStart(2,'0'); }
+  function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function clearEventForm() {
+    ['evTitle','evCategory','evTags','evDesc','evDate','evEndDate','evVenue','evAddress','evCity','evMax','evContact','evPrice'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    document.getElementById('evIsFree').checked = true;
+    document.getElementById('priceGroup').style.display = 'none';
+    document.getElementById('evError').textContent = '';
+  }
+  function togglePrice() {
+    document.getElementById('priceGroup').style.display = document.getElementById('evIsFree').checked ? 'none' : '';
+  }
+  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+  function closeOnOverlay(e, id) { if (e.target.id === id) closeModal(id); }
+
+  function toast(msg, type = '') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  // ─── INIT ───────────────────────────────────────────────────────────────
+  currentFilters.isFree = 'true'; // default filter
+  loadEvents(1);
+</script>
+</body>
+</html>
